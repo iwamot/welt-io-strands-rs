@@ -45,17 +45,17 @@ jobs:
             static.crates.io:443
             static.rust-lang.org:443
 
-      - uses: iwamot/actions/release-tag@8b946b748a59b3023c743ab4d7d5c663cc4871f2 # v2.18.0
+      - uses: iwamot/actions/release-tag@bf746472fbbfd277778da3ee4efd38812efd7d60 # v2.19.0
         id: release-tag
         with:
           tag: ${{ inputs.tag || '' }}
 
-      - uses: iwamot/actions/release-draft@8b946b748a59b3023c743ab4d7d5c663cc4871f2 # v2.18.0
+      - uses: iwamot/actions/release-draft@bf746472fbbfd277778da3ee4efd38812efd7d60 # v2.19.0
         with:
           tag: ${{ steps.release-tag.outputs.tag }}
-      - uses: iwamot/actions/cargo-publish@8b946b748a59b3023c743ab4d7d5c663cc4871f2 # v2.18.0
+      - uses: iwamot/actions/cargo-publish@bf746472fbbfd277778da3ee4efd38812efd7d60 # v2.19.0
         with:
           tag: ${{ steps.release-tag.outputs.tag }}
-      - uses: iwamot/actions/release-publish@8b946b748a59b3023c743ab4d7d5c663cc4871f2 # v2.18.0
+      - uses: iwamot/actions/release-publish@bf746472fbbfd277778da3ee4efd38812efd7d60 # v2.19.0
         with:
           tag: ${{ steps.release-tag.outputs.tag }}
