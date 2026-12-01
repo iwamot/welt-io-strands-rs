@@ -44,6 +44,7 @@ jobs:
             release-assets.githubusercontent.com:443
             static.crates.io:443
             static.rust-lang.org:443
+            tuf-repo-cdn.sigstore.dev:443
 
       - uses: iwamot/actions/release-tag@bf746472fbbfd277778da3ee4efd38812efd7d60 # v2.19.0
         id: release-tag
