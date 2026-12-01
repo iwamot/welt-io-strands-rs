@@ -1,0 +1,33 @@
+[package]
+name = "welt-io-strands"
+version = "0.0.0"
+edition = "2024"
+# The floor of the strands crate this adapter is written against.
+rust-version = "1.96"
+license = "MIT"
+description = "The Strands Agents (Rust) adapter for Welt's wire contract"
+repository = "https://github.com/iwamot/welt-io-strands-rs"
+readme = "README.md"
+keywords = ["slack", "agents", "strands", "bedrock", "welt"]
+categories = ["api-bindings", "asynchronous"]
+include = ["/src/**", "/tests/**", "/README.md", "/LICENSE"]
+
+[dependencies]
+# Floors, not caps: a new major version gets its own update to be judged on.
+base64 = ">=0.23.1"
+futures = ">=0.3.34"
+serde = { version = ">=1.0.229", features = ["derive"] }
+serde_json = ">=1.0.154"
+# Types and the agent stream only; the model provider is the agent's choice.
+strands = { version = ">=0.1.0", default-features = false }
+tracing = ">=0.1.44"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
+[dev-dependencies]
+base64 = ">=0.23.1"

@@ -2,8 +2,7 @@ name: Release
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
       tag:
@@ -13,15 +12,50 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   release:
-    concurrency:
-      group: ${{ github.workflow }}-${{ github.job }}-${{ github.ref }}
-      cancel-in-progress: false
-    uses: iwamot/workflows/.github/workflows/release-only.yml@b393f83d1bb294145aa8670ec24fe6c39906bc67 # v8.23.1
-    with:
-      tag: ${{ inputs.tag || '' }}
+    name: release
+    runs-on: ubuntu-26.04
+    # The ten-minute wait for required checks, then a full build that cargo
+    # publish runs to verify the package.
+    timeout-minutes: 30
+    environment: production
     permissions:
-      checks: read  # allow the shared release workflow to inspect required CI
-      statuses: read  # allow inspection of required legacy commit statuses
-      contents: write  # to create the GitHub Release
+      contents: write  # to manage the GitHub Release lifecycle
+      checks: read  # for required CI checks when the shared action waits before tagging
+      statuses: read  # for required legacy commit statuses
+      id-token: write  # for crates.io Trusted Publishing OIDC
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+            crates.io:443
+            github.com:443
+            index.crates.io:443
+            mise-versions.jdx.dev:443
+            mise.jdx.dev:443
+            release-assets.githubusercontent.com:443
+            static.crates.io:443
+            static.rust-lang.org:443
+
+      - uses: iwamot/actions/release-tag@8b946b748a59b3023c743ab4d7d5c663cc4871f2 # v2.18.0
+        id: release-tag
+        with:
+          tag: ${{ inputs.tag || '' }}
+
+      - uses: iwamot/actions/release-draft@8b946b748a59b3023c743ab4d7d5c663cc4871f2 # v2.18.0
+        with:
+          tag: ${{ steps.release-tag.outputs.tag }}
+      - uses: iwamot/actions/cargo-publish@8b946b748a59b3023c743ab4d7d5c663cc4871f2 # v2.18.0
+        with:
+          tag: ${{ steps.release-tag.outputs.tag }}
+      - uses: iwamot/actions/release-publish@8b946b748a59b3023c743ab4d7d5c663cc4871f2 # v2.18.0
+        with:
+          tag: ${{ steps.release-tag.outputs.tag }}

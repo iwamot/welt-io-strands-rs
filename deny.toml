@@ -1,0 +1,28 @@
+# cargo-deny: known vulnerabilities, licenses, and where crates come from.
+
+[advisories]
+# Every advisory fails the check, unmaintained and unsound crates included.
+unmaintained = "all"
+
+[licenses]
+# The licenses a crate this one depends on may carry.
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Unicode-3.0",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  # The CA certificates TLS trusts are data under this license.
+  "CDLA-Permissive-2.0",
+]
+# The list is the licenses accepted, not the ones in use now.
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

@@ -1,0 +1,19 @@
+name: Compatibility
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  compatibility:
+    permissions:
+      contents: read
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.job }}-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
+    uses: iwamot/workflows/.github/workflows/compatibility-rust.yml@94936224de317d79b78fbbc8730581177decaa46 # v8.24.0
+    with:
+      rust-versions: '["1.96","1.97","1.98","1.99","1.100"]'
