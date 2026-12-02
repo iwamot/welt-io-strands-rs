@@ -1,0 +1,33 @@
+[package]
+name = "welt-io-strands-example-harness"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+description = "A Strands Harness agent that Welt can drive, built on welt-io-strands"
+publish = false
+
+[dependencies]
+# Not called here: the feature reaches the aws-config strands loads its
+# credentials with, so that the session `aws login` leaves is read, as the
+# AWS CLI does.
+aws-config = { version = "=1.13.4", default-features = false, features = [
+  "credentials-login",
+] }
+axum = "=0.8.9"
+futures = "=0.3.34"
+jiff = "=1.0.3"
+serde_json = "=1.0.154"
+strands = "=0.1.0"
+strands-harness = "=0.1.0"
+tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread", "net", "sync"] }
+tracing = "=0.1.44"
+tracing-subscriber = "=0.3.23"
+welt-io-strands = { path = "../.." }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+# `#[tool]` takes an `async fn` only, and some of the tools wait on nothing.
+unused_async = "allow"
+pedantic = { level = "warn", priority = -1 }

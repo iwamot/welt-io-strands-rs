@@ -18,17 +18,19 @@ fi
 # --allow-dirty: the pre-commit hook runs this with the commit's changes staged.
 cargo publish --locked --dry-run --allow-dirty
 
-# The example agent, a project of its own
-(
-  cd examples/agent
-  cargo fmt
-  cargo clippy --locked --all-targets -- -D warnings
-)
+# The example agents, each a project of its own
+for example in examples/agent examples/harness; do
+  (
+    cd "$example"
+    cargo fmt
+    cargo clippy --locked --all-targets -- -D warnings
+  )
+done
 
 # Shared lint tasks
 mise run gha-lint
 mise run shell-lint
-mise run docker-lint examples/agent/Dockerfile
+mise run docker-lint examples/agent/Dockerfile examples/harness/Dockerfile
 
 # Check for uncommitted changes
 git diff --exit-code
