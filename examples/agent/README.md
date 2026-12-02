@@ -91,7 +91,7 @@ agentcore add runtime --name WeltExample --language python \
 agentcore deploy
 ```
 
-`deploy` builds the image in AWS CodeBuild, for ARM64, which is what AgentCore Runtime runs by default; compiling the agent takes most of the time, about a quarter of an hour.
+`deploy` builds the image in AWS CodeBuild, for ARM64, which is what AgentCore Runtime runs by default, then creates the runtime. Expect it to take a while: building the image, which compiles the agent and its dependencies, is the longest single step, and creating the AWS resources around it takes about as long again.
 
 Then let the runtime's role use the bucket. `agentcore status --json` reports the agent runtime ARN; use the ID after `runtime/` in it as `<runtime-id>`, and its region as `<runtime-region>`:
 
