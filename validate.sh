@@ -28,6 +28,7 @@ cargo publish --locked --dry-run --allow-dirty
 # Shared lint tasks
 mise run gha-lint
 mise run shell-lint
+mise run docker-lint examples/agent/Dockerfile
 
 # Check for uncommitted changes
 git diff --exit-code

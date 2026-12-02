@@ -28,6 +28,24 @@ The process needs AWS credentials the standard SDK way — environment variables
 
 `BEDROCK_REGION` sends the model calls to a region of their own — useful locally, when the model access you want is not where your credentials point. Unset, they go where the AWS SDK resolves one.
 
+## Run in a Container
+
+`Dockerfile` builds the agent together with the adapter in the same checkout, so build it from the repository root. The image is built for the platform Docker runs on, linux/arm64 or linux/amd64, and needs no registry login:
+
+```sh
+docker build -f examples/agent/Dockerfile -t welt-example .
+```
+
+Inside the container there is no AWS profile or login session to read, so hand it credentials as environment variables:
+
+```sh
+aws configure export-credentials --format env-no-export > credentials.env
+docker run --rm -p 8080:8080 --env-file credentials.env \
+  -e AWS_REGION='<region>' -e SESSION_BUCKET='<session-bucket>' welt-example
+```
+
+The exported credentials expire with the session they came from; export them again when they do, and delete `credentials.env` when you are done.
+
 ## Create the Session Bucket
 
 Create a bucket for the runs that wait for approval, and let S3 remove the ones nobody answers after a week:
@@ -38,7 +56,7 @@ aws s3api put-bucket-lifecycle-configuration --bucket '<session-bucket>' \
   --lifecycle-configuration '{"Rules":[{"ID":"expire-interrupted","Filter":{"Prefix":"interrupted/"},"Status":"Enabled","Expiration":{"Days":7}}]}'
 ```
 
-The agent reads and writes objects under `interrupted/` only. It may also look for a run that is no longer there, after a second press or a week's silence, and S3 reports that as missing rather than forbidden only to a role that may list the bucket. A role that runs the agent needs this policy:
+The agent reads and writes objects under `interrupted/` only. It may also look for a run that is no longer there, after a second press or a week's silence, and S3 reports that as missing rather than forbidden only to a role that may list the bucket. Save this policy as `session-policy.json`; the deploy steps below attach it to the agent's role:
 
 ```json
 {
@@ -56,6 +74,60 @@ The agent reads and writes objects under `interrupted/` only. It may also look f
     }
   ]
 }
+```
+
+## Deploy to AgentCore Runtime
+
+Deploy with the [AgentCore CLI](https://github.com/aws/agentcore-cli). The repository is cloned into the project, and the runtime builds `examples/agent/Dockerfile` with the clone as its build context, the same build as above. The CLI asks for a language, but a container build uses the Dockerfile alone:
+
+```sh
+agentcore create --name WeltExample
+cd WeltExample
+git clone https://github.com/iwamot/welt-io-strands-rs.git app/WeltExample
+agentcore add runtime --name WeltExample --language python \
+  --build-config '{"build":"Container","buildContextPath":"app/WeltExample","dockerfile":"examples/agent/Dockerfile"}' \
+  --environment-variables '{"SESSION_BUCKET":"<session-bucket>"}'
+
+agentcore deploy
+```
+
+`deploy` builds the image in AWS CodeBuild, for ARM64, which is what AgentCore Runtime runs by default; compiling the agent takes most of the time, about a quarter of an hour.
+
+Then let the runtime's role use the bucket. `agentcore status --json` reports the agent runtime ARN; use the ID after `runtime/` in it as `<runtime-id>`, and its region as `<runtime-region>`:
+
+```sh
+role=$(aws bedrock-agentcore-control get-agent-runtime --region '<runtime-region>' \
+  --agent-runtime-id '<runtime-id>' --query roleArn --output text)
+aws iam put-role-policy --role-name "${role##*/}" \
+  --policy-name welt-session-bucket --policy-document file://session-policy.json
+```
+
+The agent uses `global.anthropic.claude-sonnet-4-6`, so enable access for it in the Amazon Bedrock console, in the region you deployed to, or point the `MODEL_ID` environment variable at another Converse model — and `BEDROCK_REGION` at another region, to leave the model access where it already is. Both go in the `--environment-variables` JSON object on `agentcore add runtime`, next to `SESSION_BUCKET`. Welt's `AGENT_ARN` points at the agent runtime ARN.
+
+### Verify the Deployment
+
+Invoke the agent directly, with the same `messages` envelope Welt sends:
+
+```sh
+echo '{"messages":[{"role":"user","content":[{"text":"Say hello in one sentence."}]}]}' > payload.json
+aws bedrock-agentcore invoke-agent-runtime --region '<runtime-region>' \
+  --agent-runtime-arn '<agent-runtime-arn>' \
+  --runtime-session-id manual-check-0000000000000000000000 \
+  --content-type application/json --accept text/event-stream \
+  --payload fileb://payload.json reply.txt
+cat reply.txt
+```
+
+Each `data:` line of `reply.txt` is one event, and the `data` field of an event carries a text chunk of the reply.
+
+### Remove the Deployment
+
+Take the bucket policy off the runtime's role, then take the runtime out of the project and deploy the empty project, which deletes the CloudFormation stack, `AgentCore-WeltExample-default`:
+
+```sh
+aws iam delete-role-policy --role-name "${role##*/}" --policy-name welt-session-bucket
+agentcore remove runtime --name WeltExample
+agentcore deploy --yes
 ```
 
 ## Tools
