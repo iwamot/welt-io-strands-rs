@@ -130,6 +130,12 @@ agentcore remove runtime --name WeltExample
 agentcore deploy --yes
 ```
 
+## AWS Lambda Web Functions
+
+The agent does not run on [Lambda Web Functions](https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html) yet. Web Functions take code as a .zip for one of their managed language runtimes, [Node.js or Python](https://docs.aws.amazon.com/lambda/latest/dg/web-functions-runtimes.html), and offer neither an OS-only runtime nor a container image, which is where a compiled Rust binary would run.
+
+The agent deploys the way the [Strands example](https://github.com/iwamot/welt-io-strands/tree/main/examples/agent#deploy-to-aws-lambda-web-functions) does once Web Functions offer either.
+
 ## Tools
 
 - `current_time` — the minimal tool: plain text streaming, nothing else. Ask "what time is it?" to see tool use in the thread.
