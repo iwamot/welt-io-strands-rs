@@ -39,6 +39,8 @@ The agent is yours to choose, one payload at a time. An agent with approval tool
 
 See [`examples/agent`](examples/agent) for the full version — the smallest complete agent built on this crate, with an HTTP server (text streaming, tool use, file output, file input, and human-approval tools).
 
+[`examples/harness`](examples/harness) builds an agent with Strands Harness, including shell, file, and web-fetch tools with human approval.
+
 ## Supported Versions
 
 ### Welt
