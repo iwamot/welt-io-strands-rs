@@ -15,7 +15,7 @@ aws-config = { version = "=1.13.4", default-features = false, features = [
 ] }
 axum = "=0.8.9"
 futures = "=0.3.34"
-jiff = "=1.0.3"
+jiff = "=1.1.0"
 serde_json = "=1.0.154"
 strands = "=0.1.0"
 strands-harness = "=0.1.0"
