@@ -14,7 +14,7 @@ cd welt-io-strands-rs/examples/harness
 cargo run
 ```
 
-The server listens on port 8080. Connect Welt using its [local Quick Start](https://github.com/iwamot/welt#quick-start). The process needs AWS credentials the standard SDK way — environment variables, `AWS_PROFILE`, an SSO session, `aws login`.
+The server listens on port 8080. Connect Welt using its [local Quick Start](https://github.com/iwamot/welt/tree/v0.12.0#quick-start). The process needs AWS credentials the standard SDK way — environment variables, `AWS_PROFILE`, an SSO session, `aws login`.
 
 `MODEL_ID` defaults to `global.anthropic.claude-sonnet-4-6`. `BEDROCK_REGION` selects the model's region; unset, the model calls go where the AWS SDK resolves one. Enable access to the selected model in Amazon Bedrock.
 
