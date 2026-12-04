@@ -17,5 +17,5 @@ rust = { version = "1.100.1", profile = "minimal", components = "clippy,rustfmt,
 
 [task_config]
 includes = [
-  "git::https://github.com/iwamot/mise-tasks.git//.mise/tasks?ref=v3.5.3",
+  "git::https://github.com/iwamot/mise-tasks.git//.mise/tasks?ref=v3.6.0",
 ]
