@@ -12,7 +12,7 @@ The example agent for [Welt](https://github.com/iwamot/welt): the smallest compl
 
 ## Run Locally
 
-The agent runs on your machine as-is: it serves the HTTP surface AgentCore Runtime expects — `POST /invocations` and `GET /ping` — on port 8080, where Welt's local mode invokes it. Follow [Welt's Quick Start](https://github.com/iwamot/welt#quick-start) with this agent in place of the Python one.
+The agent runs on your machine as-is: it serves the HTTP surface AgentCore Runtime expects — `POST /invocations` and `GET /ping` — on port 8080, where Welt's local mode invokes it. Follow [Welt's Quick Start](https://github.com/iwamot/welt/tree/v0.12.0#quick-start) with this agent in place of the Python one.
 
 The agent keeps a run that stops for approval in an S3 bucket until its buttons are answered, so that the answer can resume it in whichever process receives it. [Create the session bucket](#create-the-session-bucket) first, then run the agent with [Rust](https://www.rust-lang.org/tools/install), naming the bucket in `SESSION_BUCKET`:
 
@@ -140,7 +140,7 @@ The agent deploys the way the [Strands example](https://github.com/iwamot/welt-i
 
 - `current_time` — the minimal tool: plain text streaming, nothing else. Ask "what time is it?" to see tool use in the thread.
 - `create_sample_file` — writes a small CSV and returns it as a document block, which the model reads and Welt uploads to the thread. Its name carries a random tail (`sample-3f2a1b9c.csv`) because a document's name has to be unique across the run. Ask it for a sample file.
-- `sample_dangerous_action` — a pretend dangerous action (no side effects, no extra AWS permissions) that pauses for human approval: Welt renders the pause as **Approve** / **Cancel** buttons plus a free-text field in the Slack thread, and whichever answer comes first — a press, or typed text — resumes the run. Ask "deploy to prod", then press a button or type something like "not now". See [Welt's Interrupts doc](https://github.com/iwamot/welt/blob/main/docs/interrupts.md) for the round trip.
+- `sample_dangerous_action` — a pretend dangerous action (no side effects, no extra AWS permissions) that pauses for human approval: Welt renders the pause as **Approve** / **Cancel** buttons plus a free-text field in the Slack thread, and whichever answer comes first — a press, or typed text — resumes the run. Ask "deploy to prod", then press a button or type something like "not now". See [Welt's Interrupts doc](https://github.com/iwamot/welt/blob/v0.12.0/docs/interrupts.md) for the round trip.
 - `sample_draft_report` — drafts a small report, pauses to show it for approval, and on approval returns it as a markdown file (`report-8f3a2c1d.md`, tailed for the same reason). Drafting before the pause is the Strands interrupt pitfall: an interrupted tool re-executes from its start on resume, so the drafting is memoized on the tool use id and the published file stays identical to the approved draft. The draft is timestamped, so a silent redraft would show. Ask "draft a report about apples", then answer the buttons.
 
 The tools that produce files are named in `FILES_FROM` — that is what puts their files in the thread, and a tool left out of it would hand its files to the model alone.
@@ -153,4 +153,4 @@ The agent can also read files uploaded to Slack — disabled by default. To try 
 FILE_INPUT_MODALITIES=image,document
 ```
 
-These two are what the agent's model, `global.anthropic.claude-sonnet-4-6`, accepts; `video` needs a model that takes Converse video input — see [supported foundation models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html) and [Welt's Files doc](https://github.com/iwamot/welt/blob/main/docs/files.md).
+These two are what the agent's model, `global.anthropic.claude-sonnet-4-6`, accepts; `video` needs a model that takes Converse video input — see [supported foundation models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html) and [Welt's Files doc](https://github.com/iwamot/welt/blob/v0.12.0/docs/files.md).

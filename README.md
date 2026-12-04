@@ -55,7 +55,7 @@ Something misbehaving inside that range is worth an [issue](https://github.com/i
 
 ## API
 
-The wire between Welt and the agent is JSON, specified by [Welt's wire contract](https://github.com/iwamot/welt/blob/main/docs/wire.md). Strands speaks nearly the same shapes, but not exactly, in either direction. `start_reply` wires the inbound side into a stream, `renderable_events` reduces the stream to what Welt renders, and `interrupt_reason` serves the tools themselves. Reach for the pieces directly when your handler needs a shape of its own.
+The wire between Welt and the agent is JSON, specified by [Welt's wire contract](https://github.com/iwamot/welt/blob/v0.12.0/docs/wire.md). Strands speaks nearly the same shapes, but not exactly, in either direction. `start_reply` wires the inbound side into a stream, `renderable_events` reduces the stream to what Welt renders, and `interrupt_reason` serves the tools themselves. Reach for the pieces directly when your handler needs a shape of its own.
 
 ### Reply
 
@@ -91,7 +91,7 @@ Reduces the agent's stream to the events Welt renders, each a `RenderableEvent` 
 |---|---|---|
 | Text deltas | `data` | The streamed reply |
 | Tool-use starts and tool results | `current_tool_use` / `tool_result` | "Using tool" indicators (tool output stays off the wire) |
-| Image, document and video blocks the assistant message carries, or a tool named in `files_from` returns | `file` | An uploaded file ([size limits](https://github.com/iwamot/welt/blob/main/docs/wire.md#limits)) |
+| Image, document and video blocks the assistant message carries, or a tool named in `files_from` returns | `file` | An uploaded file ([size limits](https://github.com/iwamot/welt/blob/v0.12.0/docs/wire.md#limits)) |
 | Interrupts pending in the final result | `interrupt` | Buttons and/or a text field |
 
 A run that stops for human input ends its stream with one `interrupt` event per pending interrupt — its id, name, and reason, the reason passed through unmodified since interpreting it is the renderer's job. To ask for human input from a tool, call `ToolContext::interrupt` with a reason built by `interrupt_reason` below; on resume, the same call returns the human's answer.
@@ -129,7 +129,7 @@ async fn deploy(#[tool(context)] context: &ToolContext) -> Result<String, ToolEr
 
 The types keep the shape Welt reads, so a misspelled key does not compile. What `interrupt_reason` checks is what a type cannot say: that the message, a list of options, and any label are not empty — an empty one returns a `ReasonError`. It does not check sizes: how many buttons one Slack block holds, and how long a button value may be, are Welt's to enforce.
 
-[Welt's Interrupts doc](https://github.com/iwamot/welt/blob/main/docs/interrupts.md) covers the Slack side: how each reason renders, who can answer, multiple questions, and expiry. On the Strands side, **prefix your interrupt names** (`myapp-deploy-approval`): an interrupt id is the name joined to the scope it was raised in, and a prefix keeps names apart whichever scope they land in, as the agent grows.
+[Welt's Interrupts doc](https://github.com/iwamot/welt/blob/v0.12.0/docs/interrupts.md) covers the Slack side: how each reason renders, who can answer, multiple questions, and expiry. On the Strands side, **prefix your interrupt names** (`myapp-deploy-approval`): an interrupt id is the name joined to the scope it was raised in, and a prefix keeps names apart whichever scope they land in, as the agent grows.
 
 ## License
 
