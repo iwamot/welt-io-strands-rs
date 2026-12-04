@@ -1,5 +1,7 @@
 # welt-io-strands (Rust)
 
+> **No longer maintained.** From v0.13.0, Welt speaks [AG-UI](https://docs.ag-ui.com) instead of this wire contract, so an agent whose framework has an AG-UI integration needs no adapter; [welt-samples](https://github.com/iwamot/welt-samples) has sample agents. This adapter works with Welt up to v0.12.
+
 The [Strands Agents](https://github.com/strands-agents/harness-sdk) (Rust) adapter for [Welt](https://github.com/iwamot/welt)'s wire contract.
 
 ## Install
